@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SamyFit — Fitness WebApp</title>
+
+  <!-- Tailwind via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    /* Theme noir pur */
+    html, body { background: #000; color: #fff; height: 100%; }
+    .hidden { display: none; }
+    .active-btn { background-color: rgba(255,255,255,0.04); }
+    /* smooth images placeholders */
+    img { -webkit-user-drag: none; user-select: none; }
+  </style>
+</head>
+<body class="min-h-screen flex">
+
+  <!-- SIDEBAR -->
+  <aside class="w-72 border-r border-gray-800 p-5 flex flex-col justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-center mb-6">🏋️‍♂️ SamyFit</h1>
+      <nav class="space-y-2" id="nav">
+        <button class="nav-btn block w-full text-left px-4 py-2 rounded active-btn" data-section="home">🏠 Accueil</button>
+        <button class="nav-btn block w-full text-left px-4 py-2 rounded" data-section="profile">👤 Profil</button>
+        <button class="nav-btn block w-full text-left px-4 py-2 rounded" data-section="learn">📚 Learn</button>
+        <button class="nav-btn block w-full text-left px-4 py-2 rounded" data-section="training">💪 Training</button>
+      </nav>
+    </div>
+
+    <div>
+      <div id="userPreview" class="mb-4 hidden">
+        <img id="sideProfilePic" src="" alt="pf" class="w-14 h-14 rounded-full border border-gray-700 object-cover mb-2" />
+        <div id="sideEmail" class="text-sm text-gray-300"></div>
+      </div>
+
+      <div id="authButtons">
+        <button id="openAuthBtn" class="w-full bg-blue-600 hover:bg-blue-700 py-2 rounded mb-2">🔐 Connexion / Inscription</button>
+      </div>
+
+      <div id="userButtons" class="hidden">
+        <button id="logoutBtn" class="w-full bg-red-600 hover:bg-red-700 py-2 rounded mb-2">🚪 Déconnexion</button>
+      </div>
+ 
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="flex-1 p-6 overflow-auto">
+    <!-- AUTH -->
+    <section id="authSection" class="max-w-xl mx-auto">
+      <div class="bg-gray-900 p-6 rounded-xl shadow-lg">
+        <h2 class="text-2xl font-bold mb-4 text-center">Connexion / Inscription</h2>
+        <input id="emailInput" type="email" placeholder="Email" class="w-full mb-3 p-2 rounded bg-gray-800" />
+        <input id="passwordInput" type="password" placeholder="Mot de passe" class="w-full mb-3 p-2 rounded bg-gray-800" />
+        <div class="flex gap-3">
+          <button id="loginBtn" class="flex-1 bg-green-600 hover:bg-green-700 py-2 rounded">Se connecter</button>
+          <button id="registerBtn" class="flex-1 bg-blue-600 hover:bg-blue-700 py-2 rounded">S'inscrire</button>
+        </div>
+        <p id="authMsg" class="mt-3 text-sm text-gray-400"></p>
+      </div>
+    </section>
+
+    <!-- HOME -->
+    <section id="homeSection" class="hidden max-w-4xl mx-auto">
+      <div class="flex items-start gap-6">
+        <div class="flex-1">
+          <h2 id="welcomeMsg" class="text-3xl font-bold mb-2">Bienvenue 💪</h2>
+          <p class="text-gray-400 mb-4">Samy Oudachene — Algérie</p>
+          <p class="mb-4">Ton espace personnel pour suivre tes poids, créer des programmes, apprendre et partager des notes.</p>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="bg-gray-900 p-4 rounded-xl">
+              <h3 class="font-semibold mb-2">Conseil du jour</h3>
+              <p class="text-gray-300">Hydrate-toi bien et privilégie un sommeil de qualité — clé pour la récupération et la progression.</p>
+            </div>
+            <div class="bg-gray-900 p-4 rounded-xl">
+              <h3 class="font-semibold mb-2">Astuce nutrition</h3>
+              <p class="text-gray-300">Consomme une source de protéines dans les 60 minutes après l'entraînement pour optimiser la synthèse musculaire.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="w-80">
+          <!-- stable image Unsplash -->
+          <img id="homeImg" src="https://images.unsplash.com/photo-1579758629934-095573a6f3d6?auto=format&fit=crop&w=900&q=80" alt="fitness" class="rounded-xl shadow-lg object-cover w-full h-80" />
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="profileSection" class="hidden max-w-3xl mx-auto">
+      <div class="bg-gray-900 p-6 rounded-xl shadow">
+        <div class="flex items-center gap-6 mb-4">
+          <img id="profilePic" src="https://via.placeholder.com/150/222222/ffffff?text=Profil" alt="profil" class="w-28 h-28 rounded-full border-2 border-gray-700 object-cover" />
+          <div>
+            <div id="profileEmail" class="font-semibold"></div>
+            <div id="welcomeSmall" class="text-gray-400"></div>
+            <label class="text-sm text-gray-400 mt-2 block">Changer photo :</label>
+            <input id="profilePicInput" type="file" accept="image/*" class="mt-1 text-sm" />
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="block mb-1">Enregistrer ton poids (kg)</label>
+          <div class="flex gap-3">
+            <input id="weightInput" type="number" placeholder="ex: 70" class="bg-gray-800 p-2 rounded flex-1" />
+            <button id="saveWeightBtn" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded">Ajouter</button>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="font-semibold mb-2">Évolution du poids</h3>
+          <canvas id="weightChart" class="bg-gray-900 rounded p-2"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEARN -->
+    <section id="learnSection" class="hidden max-w-4xl mx-auto">
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="bg-gray-900 p-4 rounded-xl">
+          <img src="https://images.unsplash.com/photo-1605296867304-46d5465a13f1?auto=format&fit=crop&w=900&q=80" class="rounded mb-3 object-cover h-48 w-full" />
+          <h3 class="text-xl font-semibold mb-2">La testostérone & l'entraînement</h3>
+          <p class="text-gray-300">Rôle dans la force, récupération et composition corporelle. Une bonne nutrition, sommeil et entrainement régulier aident à maintenir un bon taux naturellement.</p>
+        </div>
+
+        <div class="bg-gray-900 p-4 rounded-xl">
+          <img src="https://images.unsplash.com/photo-1558611848-73f7eb4001a1?auto=format&fit=crop&w=900&q=80" class="rounded mb-3 object-cover h-48 w-full" />
+          <h3 class="text-xl font-semibold mb-2">Nutrition pour la musculation</h3>
+          <p class="text-gray-300">Protéines, calorique adaptée et timing des repas influencent fortement la prise de masse et la récupération.</p>
+        </div>
+      </div>
+
+      <div class="bg-gray-900 p-4 rounded-xl mt-6">
+        <h3 class="font-semibold mb-2">Ajouter une note / partager</h3>
+        <textarea id="noteInput" rows="3" class="w-full bg-gray-800 p-2 rounded" placeholder="Ta note ou astuce..."></textarea>
+        <div class="flex gap-3 mt-3">
+          <button id="addNoteBtn" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded">Publier</button>
+          <button id="clearNotesBtn" class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded">Effacer toutes mes notes</button>
+        </div>
+
+        <div id="notesList" class="mt-4 space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TRAINING -->
+    <section id="trainingSection" class="hidden max-w-5xl mx-auto">
+      <div class="bg-gray-900 p-4 rounded-xl">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-2xl font-bold">Programmes d'entraînement</h2>
+          <button id="showAddProgramBtn" class="bg-indigo-600 hover:bg-indigo-700 px-3 py-2 rounded">+ Nouveau programme</button>
+        </div>
+
+        <!-- PREDEFINED + user trainings -->
+        <div id="programsGrid" class="grid md:grid-cols-3 gap-4 mb-6"></div>
+
+        <!-- ADD PROGRAM FORM (hidden by default) -->
+        <div id="addProgramForm" class="hidden bg-gray-800 p-4 rounded-xl">
+          <h3 class="font-semibold mb-3">Ajouter programme personnalisé</h3>
+          <input id="progTitle" placeholder="Titre" class="w-full mb-2 p-2 rounded bg-gray-900" />
+          <input id="progDuration" placeholder="Durée (ex: 6 semaines)" class="w-full mb-2 p-2 rounded bg-gray-900" />
+          <input id="progLevel" placeholder="Niveau (Débutant / Intermédiaire / Avancé)" class="w-full mb-2 p-2 rounded bg-gray-900" />
+          <input id="progImageUrl" placeholder="URL image (optionnel) - ou laisse vide" class="w-full mb-2 p-2 rounded bg-gray-900" />
+          <textarea id="progDesc" rows="4" placeholder="Description / exercices" class="w-full mb-2 p-2 rounded bg-gray-900"></textarea>
+          <div class="flex gap-3">
+            <button id="addProgBtn" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded">Ajouter</button>
+            <button id="cancelAddProgBtn" class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded">Annuler</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SCRIPTS -->
+  <script>
+    /**************************
+     * Structure localStorage
+     * users = {
+     *   "email@example.com": {
+     *     password: "xxx",
+     *     profilePic: "data:image/...",
+     *     weightData: [{date:"dd/mm/yyyy", weight:70}, ...],
+     *     notes: ["note1", "note2"],
+     *     trainings: [{ id, title, desc, duration, level, image }]
+     *   }, ...
+     * }
+     **************************/
+
+    // Elements & state
+    const sections = {
+      auth: document.getElementById('authSection'),
+      home: document.getElementById('homeSection'),
+      profile: document.getElementById('profileSection'),
+      learn: document.getElementById('learnSection'),
+      training: document.getElementById('trainingSection')
+    };
+
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const openAuthBtn = document.getElementById('openAuthBtn');
+    const authSection = document.getElementById('authSection');
+    const emailInput = document.getElementById('emailInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const loginBtn = document.getElementById('loginBtn');
+    const registerBtn = document.getElementById('registerBtn');
+    const authMsg = document.getElementById('authMsg');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const userPreview = document.getElementById('userPreview');
+    const userButtons = document.getElementById('userButtons');
+    const authButtons = document.getElementById('authButtons');
+    const sideProfilePic = document.getElementById('sideProfilePic');
+    const sideEmail = document.getElementById('sideEmail');
+
+    const welcomeMsg = document.getElementById('welcomeMsg');
+    const welcomeSmall = document.getElementById('welcomeSmall');
+    const profileEmail = document.getElementById('profileEmail');
+    const profilePic = document.getElementById('profilePic');
+    const profilePicInput = document.getElementById('profilePicInput');
+
+    const weightInput = document.getElementById('weightInput');
+    const saveWeightBtn = document.getElementById('saveWeightBtn');
+    const ctx = document.getElementById('weightChart').getContext('2d');
+
+    const noteInput = document.getElementById('noteInput');
+    const addNoteBtn = document.getElementById('addNoteBtn');
+    const clearNotesBtn = document.getElementById('clearNotesBtn');
+    const notesList = document.getElementById('notesList');
+
+    const programsGrid = document.getElementById('programsGrid');
+    const showAddProgramBtn = document.getElementById('showAddProgramBtn');
+    const addProgramForm = document.getElementById('addProgramForm');
+    const addProgBtn = document.getElementById('addProgBtn');
+    const cancelAddProgBtn = document.getElementById('cancelAddProgBtn');
+    const progTitle = document.getElementById('progTitle');
+    const progDesc = document.getElementById('progDesc');
+    const progDuration = document.getElementById('progDuration');
+    const progLevel = document.getElementById('progLevel');
+    const progImageUrl = document.getElementById('progImageUrl');
+
+    // App state
+    let users = JSON.parse(localStorage.getItem('users') || '{}');
+    let currentUser = localStorage.getItem('currentUser') || null;
+    let chart = null;
+
+    // Default programs (stable Unsplash images)
+    const DEFAULT_PROGRAMS = [
+      {
+        id: 'mass',
+        title: 'Prise de masse',
+        duration: '8 sem.',
+        level: 'Intermédiaire',
+        desc: 'Programme axé sur la force et volume — 4 jours/semaine : squat, développé, tirage, accessoires.',
+        image: 'https://images.unsplash.com/photo-1579758629934-095573a6f3d6?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'fatloss',
+        title: 'Perte de poids',
+        duration: '6 sem.',
+        level: 'Débutant - Intermédiaire',
+        desc: 'Combinaison cardio et circuits métaboliques pour brûler les graisses tout en conservant la masse musculaire.',
+        image: 'https://images.unsplash.com/photo-1605296867304-46d5465a13f1?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'strength',
+        title: 'Force',
+        duration: '10 sem.',
+        level: 'Intermédiaire - Avancé',
+        desc: '5x5, deadlift, squat, bench press. Travail en charges lourdes et récupération structurée.',
+        image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'fullbody',
+        title: 'Full Body',
+        duration: '4 sem.',
+        level: 'Débutant - Intermédiaire',
+        desc: 'Séances full body 3 fois/semaine, idéal pour débuter ou reprendre l\'activité.',
+        image: 'https://images.unsplash.com/photo-1599058917212-d750089bc07f?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'core',
+        title: 'Abdos & Core',
+        duration: '4 sem.',
+        level: 'Tous niveaux',
+        desc: 'Travail du gainage, abdos, mobilité et renforcement du tronc.',
+        image: 'https://images.unsplash.com/photo-1546484959-fd1e2a1475cc?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'cardio',
+        title: 'Cardio & Endurance',
+        duration: '6 sem.',
+        level: 'Tous niveaux',
+        desc: 'Séances de cardio, HIIT et endurance pour améliorer la capacité cardio-respiratoire.',
+        image: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=80'
+      }
+    ];
+
+    /***********************
+     * Helpers
+     ***********************/
+    function saveAll() {
+      localStorage.setItem('users', JSON.stringify(users));
+    }
+
+    function setCurrentUser(email) {
+      currentUser = email;
+      localStorage.setItem('currentUser', email);
+    }
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem('currentUser');
+      // show auth and reset UI
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active-btn'));
+      document.querySelector('.nav-btn[data-section="home"]').classList.add('active-btn');
+      sections.auth.classList.remove('hidden');
+      sections.home.classList.add('hidden');
+      sections.profile.classList.add('hidden');
+      sections.learn.classList.add('hidden');
+      sections.training.classList.add('hidden');
+      authSection.scrollIntoView({behavior: 'smooth'});
+      userPreview.classList.add('hidden');
+      userButtons.classList.add('hidden');
+      authButtons.classList.remove('hidden');
+      authMsg.textContent = '';
+    }
+
+    function ensureUserStructure(email) {
+      if (!users[email]) {
+        users[email] = {
+          password: '',
+          profilePic: '',
+          weightData: [],
+          notes: [],
+          trainings: JSON.parse(JSON.stringify(DEFAULT_PROGRAMS)) // copy defaults
+        };
+      } else {
+        // ensure trainings present
+        if (!users[email].trainings) users[email].trainings = JSON.parse(JSON.stringify(DEFAULT_PROGRAMS));
+        if (!users[email].weightData) users[email].weightData = [];
+        if (!users[email].notes) users[email].notes = [];
+        if (!users[email].profilePic) users[email].profilePic = '';
+      }
+    }
+
+    /***********************
+     * UI Navigation
+     ***********************/
+    navBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active-btn'));
+        btn.classList.add('active-btn');
+        // hide all sections
+        Object.values(sections).forEach(s => s.classList.add('hidden'));
+        // show selected
+        const sec = btn.dataset.section;
+        if (sec === 'home') sections.home.classList.remove('hidden');
+        if (sec === 'profile') sections.profile.classList.remove('hidden');
+        if (sec === 'learn') sections.learn.classList.remove('hidden');
+        if (sec === 'training') sections.training.classList.remove('hidden');
+      });
+    });
+
+    // open auth
+    openAuthBtn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active-btn'));
+      document.querySelector('.nav-btn[data-section="home"]').classList.add('active-btn');
+      Object.values(sections).forEach(s => s.classList.add('hidden'));
+      sections.auth.classList.remove('hidden');
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+
+    /***********************
+     * Auth: register / login
+     ***********************/
+    registerBtn.addEventListener('click', () => {
+      const email = (emailInput.value || '').trim().toLowerCase();
+      const password = (passwordInput.value || '').trim();
+      if (!email || !password) { authMsg.textContent = 'Remplis email et mot de passe.'; return; }
+      if (users[email]) { authMsg.textContent = 'Ce compte existe déjà. Essaie de te connecter.'; return; }
+      users[email] = {
+        password: password,
+        profilePic: '',
+        weightData: [],
+        notes: [],
+        trainings: JSON.parse(JSON.stringify(DEFAULT_PROGRAMS))
+      };
+      saveAll();
+      setCurrentUser(email);
+      authMsg.textContent = 'Compte créé ✅';
+      onLoginSuccess();
+    });
+
+    loginBtn.addEventListener('click', () => {
+      const email = (emailInput.value || '').trim().toLowerCase();
+      const password = (passwordInput.value || '').trim();
+      if (!email || !password) { authMsg.textContent = 'Remplis email et mot de passe.'; return; }
+      if (!users[email]) { authMsg.textContent = 'Compte introuvable. Inscris-toi d\'abord.'; return; }
+      if (users[email].password !== password) { authMsg.textContent = 'Mot de passe incorrect.'; return; }
+      setCurrentUser(email);
+      authMsg.textContent = 'Connexion réussie ✅';
+      onLoginSuccess();
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      logout();
+    });
+
+    function onLoginSuccess() {
+      // update UI to app
+      authMsg.textContent = '';
+      authSection.classList.add('hidden');
+      sections.home.classList.remove('hidden');
+      setupUserUI();
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    /***********************
+     * Load & Save user data
+     ***********************/
+    function setupUserUI() {
+      if (!currentUser) return;
+      ensureUserStructure(currentUser);
+      saveAll();
+      // show preview
+      userPreview.classList.remove('hidden');
+      userButtons.classList.remove('hidden');
+      authButtons.classList.add('hidden');
+      sideEmail.textContent = currentUser;
+      sideProfilePic.src = users[currentUser].profilePic || 'https://via.placeholder.com/150/222222/ffffff?text=Profil';
+      profileEmail.textContent = currentUser;
+      welcomeMsg.textContent = `Bienvenue, ${currentUser.split('@')[0]} 💪`;
+      welcomeSmall.textContent = `Connecté: ${currentUser}`;
+      profilePic.src = users[currentUser].profilePic || 'https://via.placeholder.com/150/222222/ffffff?text=Profil';
+      // load notes, trainings, chart
+      renderNotes();
+      renderPrograms();
+      updateChart();
+    }
+
+    function saveUserChanges() {
+      users = users; // no-op but explicit
+      saveAll();
+    }
+
+    /***********************
+     * Profile: profile pic & weight
+     ***********************/
+    profilePicInput.addEventListener('change', e => {
+      if (!currentUser) return alert('Connecte-toi d\'abord.');
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        users[currentUser].profilePic = reader.result;
+        profilePic.src = reader.result;
+        sideProfilePic.src = reader.result;
+        saveUserChanges();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    saveWeightBtn.addEventListener('click', () => {
+      if (!currentUser) return alert('Connecte-toi d\'abord.');
+      const w = parseFloat(weightInput.value);
+      if (!w || w <= 0) { alert('Entres un poids valide.'); return; }
+      const date = new Date().toLocaleDateString();
+      users[currentUser].weightData.push({ date, weight: w });
+      weightInput.value = '';
+      saveUserChanges();
+      updateChart();
+      renderLatestWeightToast(w, date);
+    });
+
+    function renderLatestWeightToast(weight, date) {
+      // quick visual feedback
+      const el = document.createElement('div');
+      el.className = 'fixed right-6 bottom-6 bg-green-600 px-4 py-2 rounded shadow-lg';
+      el.textContent = `Poids ajouté: ${weight} kg (${date})`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }
+
+    function updateChart() {
+      if (!currentUser) return;
+      const data = users[currentUser].weightData || [];
+      const labels = data.map(d => d.date);
+      const values = data.map(d => d.weight);
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Poids (kg)',
+            data: values,
+            borderColor: 'rgba(34,197,94,1)',
+            backgroundColor: 'rgba(34,197,94,0.12)',
+            tension: 0.3,
+            fill: true,
+            pointRadius: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: { beginAtZero: false }
+          }
+        }
+      });
+    }
+
+    /***********************
+     * Notes
+     ***********************/
+    addNoteBtn.addEventListener('click', () => {
+      if (!currentUser) return alert('Connecte-toi d\'abord.');
+      const txt = (noteInput.value || '').trim();
+      if (!txt) return;
+      users[currentUser].notes.push(txt);
+      noteInput.value = '';
+      saveUserChanges();
+      renderNotes();
+    });
+
+    clearNotesBtn.addEventListener('click', () => {
+      if (!currentUser) return alert('Connecte-toi d\'abord.');
+      if (!confirm('Supprimer toutes tes notes ?')) return;
+      users[currentUser].notes = [];
+      saveUserChanges();
+      renderNotes();
+    });
+
+    function renderNotes() {
+      if (!currentUser) return;
+      notesList.innerHTML = '';
+      const arr = users[currentUser].notes || [];
+      if (!arr.length) {
+        notesList.innerHTML = '<p class="text-gray-500">Tu n\'as pas encore de notes.</p>';
+        return;
+      }
+      arr.slice().reverse().forEach(n => {
+        const d = document.createElement('div');
+        d.className = 'bg-gray-800 p-3 rounded';
+        d.textContent = n;
+        notesList.appendChild(d);
+      });
+    }
+
+    /***********************
+     * Programs (trainings)
+     ***********************/
+    function renderPrograms() {
+      programsGrid.innerHTML = '';
+      if (!currentUser) {
+        programsGrid.innerHTML = '<p class="text-gray-500">Connecte-toi pour voir les programmes.</p>';
+        return;
+      }
+      const list = users[currentUser].trainings || [];
+      // show latest first
+      list.slice().reverse().forEach(prog => {
+        const card = document.createElement('div');
+        card.className = 'bg-gray-900 p-4 rounded-xl';
+        card.innerHTML = `
+          <img src="${escapeHtml(prog.image || '') || 'https://images.unsplash.com/photo-1579758629934-095573a6f3d6?auto=format&fit=crop&w=900&q=80'}" class="rounded mb-3 object-cover h-40 w-full"/>
+          <h4 class="font-semibold">${escapeHtml(prog.title)}</h4>
+          <p class="text-gray-400 text-sm mb-2">${escapeHtml(prog.desc)}</p>
+          <div class="text-xs text-gray-500 mb-3">${escapeHtml(prog.duration || '')} • ${escapeHtml(prog.level || '')}</div>
+          <div class="flex gap-2">
+            <button class="startProgBtn bg-green-600 hover:bg-green-700 px-3 py-1 rounded">Démarrer</button>
+            <button class="deleteProgBtn bg-red-600 hover:bg-red-700 px-3 py-1 rounded">Supprimer</button>
+          </div>
+        `;
+        // events
+        card.querySelector('.startProgBtn').addEventListener('click', () => {
+          alert(`Programme sélectionné : ${prog.title}\n\n${prog.desc}`);
+        });
+        card.querySelector('.deleteProgBtn').addEventListener('click', () => {
+          if (!confirm('Supprimer ce programme ?')) return;
+          // remove last occurrence (because reversed)
+          const idx = users[currentUser].trainings.findIndex(p => p.title === prog.title && p.desc === prog.desc);
+          if (idx > -1) {
+            users[currentUser].trainings.splice(idx, 1);
+            saveUserChanges();
+            renderPrograms();
+          }
+        });
+        programsGrid.appendChild(card);
+      });
+      // if none
+      if (!list.length) programsGrid.innerHTML = '<p class="text-gray-500">Aucun programme pour le moment.</p>';
+    }
+
+    // show/hide add program form
+    showAddProgramBtn.addEventListener('click', () => {
+      if (!currentUser) return alert('Connecte-toi d\'abord.');
+      addProgramForm.classList.remove('hidden');
+      addProgramForm.scrollIntoView({behavior:'smooth'});
+    });
+    cancelAddProgBtn.addEventListener('click', () => {
+      addProgramForm.classList.add('hidden');
+      clearAddProgramForm();
+    });
+
+    addProgBtn.addEventListener('click', () => {
+      if (!currentUser) return alert('Connecte-toi d\'abord.');
+      const title = (progTitle.value || '').trim();
+      const desc = (progDesc.value || '').trim();
+      const duration = (progDuration.value || '').trim();
+      const level = (progLevel.value || '').trim();
+      const image = (progImageUrl.value || '').trim();
+      if (!title || !desc) return alert('Titre et description requis.');
+      const newProg = {
+        id: 'custom-' + Date.now(),
+        title, desc, duration, level, image: image || 'https://images.unsplash.com/photo-1579758629934-095573a6f3d6?auto=format&fit=crop&w=900&q=80'
+      };
+      users[currentUser].trainings.push(newProg);
+      saveUserChanges();
+      renderPrograms();
+      addProgramForm.classList.add('hidden');
+      clearAddProgramForm();
+    });
+
+    function clearAddProgramForm() {
+      progTitle.value = '';
+      progDesc.value = '';
+      progDuration.value = '';
+      progLevel.value = '';
+      progImageUrl.value = '';
+    }
+
+    /***********************
+     * Utility
+     ***********************/
+    function escapeHtml(str) {
+      if (!str && str !== '') return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /***********************
+     * Init: if already logged in
+     ***********************/
+    function init() {
+      // If currentUser exists in storage, ensure structure and show UI
+      if (currentUser && users[currentUser]) {
+        ensureUserStructure(currentUser);
+        setupUserUI();
+        // hide auth and show default home
+        authSection.classList.add('hidden');
+        sections.home.classList.remove('hidden');
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active-btn'));
+        document.querySelector('.nav-btn[data-section="home"]').classList.add('active-btn');
+      } else {
+        // show auth
+        logout();
+      }
+    }
+
+    init();
+
+    // Expose for manual testing in console
+    window._samys = { users, currentUser, saveAll };
+
+  </script>
+</body>
+</html>
